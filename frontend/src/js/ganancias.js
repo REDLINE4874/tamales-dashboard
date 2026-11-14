@@ -117,11 +117,11 @@ function drawChart() {
       height: isMobile ? "68%" : "75%",
     },
     hAxis: {
-      textStyle: { color: "#E4DFD5", fontName: "Space Grotesk", fontSize },
+      textStyle: { color: "#E4DFD5", fontName: "Inter", fontSize },
       gridlines: { color: "#414141" },
     },
     vAxis: {
-      textStyle: { color: "#E4DFD5", fontName: "Space Grotesk", fontSize },
+      textStyle: { color: "#E4DFD5", fontName: "Inter", fontSize },
       gridlines: { color: "#414141" },
       format: "$#",
     },

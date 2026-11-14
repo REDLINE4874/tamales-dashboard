@@ -19,7 +19,7 @@
       rel="stylesheet"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <script src="https://www.gstatic.com/charts/loader.js"></script>
@@ -45,14 +45,30 @@
           >
         </div>
         <nav class="nav">
-          <button class="nav-item active" data-view="nuevo">
-            Nuevo pedido
+          <button class="nav-item active" data-view="nuevo" aria-label="Nuevo pedido">
+            <span class="material-symbols-rounded nav-item-icon" aria-hidden="true">add_shopping_cart</span>
+            <span class="nav-item-label">Nuevo pedido</span>
           </button>
-          <button class="nav-item" data-view="activos">Pedidos activos</button>
-          <button class="nav-item" data-view="inventario">Inventario</button>
-          <button class="nav-item" data-view="dashboard">Ganancias</button>
-          <button class="nav-item" data-view="historico">Histórico</button>
-          <button class="nav-item" data-view="config">Tipos y precios</button>
+          <button class="nav-item" data-view="activos" aria-label="Pedidos activos">
+            <span class="material-symbols-rounded nav-item-icon" aria-hidden="true">receipt_long</span>
+            <span class="nav-item-label">Pedidos activos</span>
+          </button>
+          <button class="nav-item" data-view="inventario" aria-label="Inventario">
+            <span class="material-symbols-rounded nav-item-icon" aria-hidden="true">inventory_2</span>
+            <span class="nav-item-label">Inventario</span>
+          </button>
+          <button class="nav-item" data-view="dashboard" aria-label="Ganancias">
+            <span class="material-symbols-rounded nav-item-icon" aria-hidden="true">monitoring</span>
+            <span class="nav-item-label">Ganancias</span>
+          </button>
+          <button class="nav-item" data-view="historico" aria-label="Histórico">
+            <span class="material-symbols-rounded nav-item-icon" aria-hidden="true">history</span>
+            <span class="nav-item-label">Histórico</span>
+          </button>
+          <button class="nav-item" data-view="config" aria-label="Tipos y precios">
+            <span class="material-symbols-rounded nav-item-icon" aria-hidden="true">sell</span>
+            <span class="nav-item-label">Tipos y precios</span>
+          </button>
         </nav>
         <div class="sidebar-foot">
           <div class="week-chip" id="currentWeekChip">Semana —</div>
