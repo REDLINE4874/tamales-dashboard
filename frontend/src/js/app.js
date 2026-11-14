@@ -78,6 +78,9 @@ let editingPedidoId = null;
 let editingOriginalItems = null; // detalle original del pedido que se está editando
 let appDialogResolver = null;
 let toastTimer = null;
+let appDataLoaded = false;
+let pedidosActivosRefreshInFlight = false;
+let pedidosActivosRefreshFailed = false;
 
 google.charts.load("current", { packages: ["corechart"] });
 google.charts.setOnLoadCallback(() => {
@@ -88,6 +91,16 @@ google.charts.setOnLoadCallback(() => {
 function initApp() {
   installSvgIcons();
   setupNav();
+  window.setInterval(() => {
+    if (document.visibilityState === "visible" && document.getElementById("view-activos")?.classList.contains("active")) {
+      actualizarPedidosActivos();
+    }
+  }, 20000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && document.getElementById("view-activos")?.classList.contains("active")) {
+      actualizarPedidosActivos();
+    }
+  });
   setupAppDialog();
   setupForm();
   setupModal();
@@ -152,6 +165,7 @@ function setupNav() {
       if (targetView) {
         targetView.classList.add("active");
       }
+      if (btn.dataset.view === "activos") actualizarPedidosActivos();
     });
   });
 }
@@ -173,6 +187,7 @@ async function cargarTodo() {
 
 function onDataLoaded(data) {
   if (!data) return;
+  appDataLoaded = true;
   STATE.config = data.config || { tipos: [], bebidas: [] };
   STATE.pendientes = data.pendientes || [];
   STATE.completados = data.completados || [];
@@ -217,6 +232,27 @@ function onDataLoaded(data) {
   refreshFormState();
   installSvgIcons();
   if (chartsReady) drawChart();
+}
+
+async function actualizarPedidosActivos() {
+  if (!appDataLoaded || pedidosActivosRefreshInFlight) return;
+  pedidosActivosRefreshInFlight = true;
+  try {
+    STATE.pendientes = await apiGet("pedidos", { estado: "Pendiente" });
+    renderPedidosActivos();
+    renderDashboardStats();
+    if (pedidosActivosRefreshFailed) setConnStatus("Conectado", "ok");
+    pedidosActivosRefreshFailed = false;
+  } catch (err) {
+    console.error("No se pudieron actualizar los pedidos activos.", err);
+    setConnStatus("Error al actualizar pedidos", "error");
+    if (!pedidosActivosRefreshFailed) {
+      showToast("No se pudieron actualizar los pedidos activos. Revisa la conexión.");
+    }
+    pedidosActivosRefreshFailed = true;
+  } finally {
+    pedidosActivosRefreshInFlight = false;
+  }
 }
 
 function onError(err) {

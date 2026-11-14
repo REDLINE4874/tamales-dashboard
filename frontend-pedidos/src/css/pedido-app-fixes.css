@@ -85,3 +85,93 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 .search-box input{display:block;flex:1 1 auto;width:100%;min-width:0;height:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--neo-ink);box-shadow:none;outline:0;font:inherit;font-size:13px}
 .search-box input:focus{border:0;outline:0;box-shadow:none}
 .search-box input::placeholder,.order-lookup-dialog input::placeholder{color:#89968d;opacity:1}
+
+:root{--neo-bg:#f3f6f3;--neo-shadow:#dce4dd;--neo-light:#fff;--neo-ink:#202b24;--neo-muted:#65736a;--neo-accent:#286747;--neo-green:#286747;--neo-red:#a43d43}
+html,body{background:var(--neo-bg);color:var(--neo-ink)}
+body{background:#f3f6f3}
+.topbar{position:sticky;top:0;height:64px;padding:0 16px;background:#f8faf8;border-bottom:1px solid #e3e9e3;box-shadow:0 2px 8px #1833210a}
+.brand-mark{background:#e8f2eb;color:var(--neo-accent);box-shadow:none}
+.open-badge{min-height:32px;padding:0 10px;background:#e8f3eb;color:#25623f;box-shadow:none}
+.open-badge.is-open{background:#e8f3eb;color:#25623f}
+.open-badge.is-loading{background:#fff5da}
+.refresh-icon{width:36px;height:36px;flex-basis:36px;border:1px solid #dfe7df;background:#fff;box-shadow:none}
+.page{width:min(100%,620px);padding:18px 16px 112px}
+.intro{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin:0 0 16px}
+.delivery-info{align-self:flex-start;gap:8px;margin-bottom:12px;padding:0;border:0;background:transparent;box-shadow:none}
+.pin-icon{width:30px;height:30px;background:#e5f0e8;color:var(--neo-accent);box-shadow:none;font-size:19px}
+.delivery-info small{font-size:9px}
+.intro h1{margin:0 0 4px;font-size:28px;line-height:1.15;letter-spacing:-.7px}
+.intro>p:last-child{font-size:13px;line-height:1.45}
+.order-lookup{margin:0 0 18px}
+.lookup-trigger{min-height:54px;padding:9px 12px;border:1px solid #e0e8e1;border-radius:15px;background:#fff;color:var(--neo-ink);box-shadow:0 1px 3px #1e39240a}
+.lookup-trigger:hover{background:#fff;box-shadow:0 2px 6px #1e392414}
+.lookup-trigger-icon{flex-basis:34px;height:34px;border-radius:11px;background:#e8f3eb;color:var(--neo-accent);font-size:22px}
+.lookup-trigger strong{font-size:13px}
+.lookup-trigger small{color:var(--neo-muted);font-size:10px}
+.lookup-trigger-arrow{color:var(--neo-accent);font-size:19px}
+.menu-card{padding:0}
+.search-box{height:48px;border:1px solid #dfe7df;border-radius:15px;background:#fff;color:var(--neo-muted);box-shadow:none}
+.search-box:focus-within{border-color:#4b8562;box-shadow:0 0 0 3px #2867471a}
+.category-chips{top:64px;padding:10px 0;background:var(--neo-bg)}
+.category-chip{min-height:38px;padding:8px 16px;border:1px solid #dfe7df;background:#fff;color:#35443a;box-shadow:none}
+.category-chip.active{border-color:var(--neo-accent);background:var(--neo-accent);color:#fff;box-shadow:none}
+.menu-heading{margin:8px 0 12px;font-size:19px;letter-spacing:-.2px}
+.menu-category{margin:16px 0 8px;font-size:13px;color:var(--neo-accent)}
+.menu-list{gap:9px}
+.menu-item{min-height:78px;grid-template-columns:56px minmax(0,1fr) auto;gap:11px;padding:9px 11px;border:1px solid #e5ebe5;border-radius:15px;background:#fff;box-shadow:0 1px 3px #18332108;transition:box-shadow .16s ease,transform .16s ease}
+.menu-item:hover{transform:translateY(-1px);box-shadow:0 3px 9px #18332112}
+.food-thumb{width:56px;height:56px;border-radius:12px;background:#f0f5f0;box-shadow:none}
+.food-thumb--drink{background:#f4f0e9}
+.food-thumb img{filter:none}
+.menu-name{font-size:13px}
+.menu-meta{margin-top:4px;font-size:10px}
+.menu-meta.is-available{background:#e8f3eb;color:#286747;box-shadow:none}
+.menu-meta.is-sold-out{background:#fbeceb;color:#a43d43;box-shadow:none}
+.menu-price{margin-top:4px;font-size:13px}
+.quantity-control{gap:7px}
+.quantity-control button,.add-product{width:36px;height:36px;border:0;background:#e8f3eb;color:#286747;box-shadow:none;font-size:20px}
+.quantity-control button:disabled,.add-product:disabled{background:#edf0ed;color:#9aa49c;box-shadow:none}
+.cart-bar{width:min(100%,620px);padding:11px 16px calc(11px + env(safe-area-inset-bottom));border:1px solid #e1e8e1;border-bottom:0;border-radius:18px 18px 0 0;background:#fff;box-shadow:0 -3px 14px #18332112}
+.cart-summary-icon{background:#e8f3eb;color:#286747;box-shadow:none}
+.primary{min-height:44px;border-radius:12px;background:#286747;box-shadow:none;font-size:13px}
+.primary:hover:not(:disabled){background:#205438;box-shadow:none}
+.checkout-card,.success-card,.order-lookup-dialog{border:1px solid #e2e9e2;border-radius:18px;background:#fff;box-shadow:0 3px 12px #1833210d}
+.checkout-card input,.order-lookup-dialog input{border:1px solid #dfe7df;border-radius:12px;background:#f8faf8;color:var(--neo-ink);box-shadow:none}
+.checkout-card input:focus,.order-lookup-dialog input:focus{outline:2px solid #4b8562;outline-offset:1px;box-shadow:none}
+.timer{background:#edf5ef;color:#286747;box-shadow:none}
+.success-icon,.folio{background:#e8f3eb;color:#286747;box-shadow:none}
+.closed-notice{border:1px solid #e2e9e2;background:#fff;box-shadow:0 3px 12px #1833210d}
+.closed-notice__icon{background:#edf5ef;color:#286747;box-shadow:none}
+.order-lookup-dialog::backdrop{background:#17221bcc;backdrop-filter:blur(3px)}
+.lookup-close{background:#eef3ef;color:var(--neo-ink);box-shadow:none}
+.lookup-order-details{background:#f5f8f5;box-shadow:none}
+.lookup-cancel-button{background:#fff2f1;box-shadow:none}
+.lookup-cancel-confirm{background:#fff2f1;box-shadow:none}
+@media(max-width:700px){
+  .topbar{height:60px;padding:0 14px}
+  .page{padding:15px 14px calc(112px + env(safe-area-inset-bottom))}
+  .intro{margin-bottom:14px}
+  .delivery-info{margin-bottom:10px}
+  .intro h1{font-size:26px}
+  .order-lookup{margin-bottom:16px}
+  .lookup-trigger{min-height:52px}
+  .category-chips{top:60px}
+  .menu-heading{margin-bottom:10px}
+  .menu-item{min-height:74px;padding:8px 10px}
+  .cart-bar{width:100%;padding-right:14px;padding-left:14px}
+}
+@media(max-width:380px){
+  .page{padding-right:12px;padding-left:12px}
+  .menu-item{grid-template-columns:50px minmax(0,1fr) auto;gap:9px}
+  .food-thumb{width:50px;height:50px}
+  .quantity-control button,.add-product{width:34px;height:34px}
+  .cart-bar{padding-right:12px;padding-left:12px}
+}
+@media(max-width:340px){
+  .topbar{padding-right:10px;padding-left:10px}
+  .brand{gap:8px;font-size:14px}
+  .brand small{font-size:8px}
+  .order-nav{gap:5px}
+  .open-badge{padding-right:7px;padding-left:7px;font-size:10px}
+  .refresh-icon{width:32px;height:32px;flex-basis:32px}
+}

@@ -85,7 +85,7 @@ Ambas vistas usan el mismo proyecto de Supabase. Después de instalar la base in
 
 Al continuar al checkout, las cantidades se apartan durante 10 minutos. Al enviar nombre y teléfono, el apartado se convierte en pedido pendiente del panel, sin pago en línea. Si el cliente cancela o deja vencer el tiempo, el inventario se libera. Sus datos de contacto se recuerdan solo en el navegador mediante `localStorage`.
 
-La configuración del panel permite activar los atoles chico (500 ml) y grande (1 L), fijar sus precios y registrar sus cantidades en Inventario. El panel mantiene su formulario habitual para capturar pedidos. El inventario y la apertura de pedidos en línea se controlan por día desde la sección Inventario.
+La configuración del panel permite activar los atoles chico (500 ml) y grande (1 L), fijar sus precios y registrar sus cantidades en Inventario. Las bebidas marcadas para mostrarse en el menú también están disponibles en el selector de productos de “Nuevo pedido”. El inventario y la apertura de pedidos en línea se controlan por día desde la sección Inventario. Si ya ejecutaste `supabase/pedidos_publicos.sql`, vuelve a ejecutarlo para habilitar la edición de bebidas en pedidos pendientes.
 
 ## Inventario diario y cierre semanal
 

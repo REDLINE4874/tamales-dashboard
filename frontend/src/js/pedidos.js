@@ -10,7 +10,7 @@ function addItemRow(presetTipo, presetCantidad) {
   row.innerHTML = `
     <div class="item-row-main">
       <div class="item-type-group">
-        <select class="item-tipo" aria-label="Tipo de tamal">${optionsHTML()}</select>
+        <select class="item-tipo" aria-label="Tipo de producto">${optionsHTML()}</select>
         <div class="item-hint"></div>
       </div>
       <div class="item-row-actions">
@@ -19,7 +19,7 @@ function addItemRow(presetTipo, presetCantidad) {
           <input type="number" class="item-cant" min="1" step="1" value="${presetCantidad || 1}" placeholder="Cant.">
           <button type="button" class="btn-plus">+</button>
         </div>
-        <button type="button" class="item-remove-btn" aria-label="Quitar tamal">
+        <button type="button" class="item-remove-btn" aria-label="Quitar producto">
           <span aria-hidden="true"></span>
         </button>
       </div>
@@ -58,14 +58,26 @@ function addItemRow(presetTipo, presetCantidad) {
 }
 
 function optionsHTML() {
-  return (STATE.config.tipos || [])
-    .map((t) => `<option value="${escapeHtml(t.tipo)}">${escapeHtml(t.tipo)}</option>`)
+  const productos = [
+    ...(STATE.config.tipos || []).map((item) => ({ ...item, categoria: "tamal" })),
+    ...(STATE.config.bebidas || [])
+      .filter((bebida) => bebida.activo || (editingOriginalItems || []).some((item) => item.tipo === bebida.tipo))
+      .map((item) => ({ ...item, categoria: "bebida" })),
+  ];
+  return productos
+    .map((item) => {
+      const label = item.categoria === "bebida" ? `Bebida · ${item.tipo}` : item.tipo;
+      return `<option value="${escapeHtml(item.tipo)}">${escapeHtml(label)}</option>`;
+    })
     .join("");
 }
 
-/** Precio de un tipo de tamal según Config. 0 si el tipo ya no existe. */
+/** Precio de un producto según Config. 0 si el producto ya no existe. */
 function precioDeTipo(tipo) {
-  const t = (STATE.config.tipos || []).find((x) => x.tipo === tipo);
+  const t = [
+    ...(STATE.config.tipos || []),
+    ...(STATE.config.bebidas || []),
+  ].find((x) => x.tipo === tipo);
   return t ? Number(t.precio) || 0 : 0;
 }
 
@@ -142,13 +154,14 @@ function refreshFormState() {
     }
   });
 
-  document.getElementById("totalEstimado").textContent = "$" + total.toFixed(0);
+  document.getElementById("totalEstimado").textContent =
+    "$" + total.toFixed(Number.isInteger(total) ? 0 : 2);
 
   const warning = document.getElementById("pedidoWarning");
   const btn = document.getElementById("crearPedidoBtn");
   if (hayCantidadNoEntera) {
     warning.hidden = false;
-    warning.textContent = "La cantidad de cada tamal debe ser un número entero.";
+    warning.textContent = "La cantidad de cada producto debe ser un número entero.";
     btn.disabled = true;
   } else if (hayExcedente) {
     warning.hidden = false;
@@ -200,15 +213,15 @@ async function guardarPedido() {
   if (cantidadNoEntera) {
     await showAppDialog({
       title: "Revisa las cantidades",
-      message: "La cantidad de cada tamal debe ser un número entero.",
+      message: "La cantidad de cada producto debe ser un número entero.",
       confirmText: "Entendido",
     });
     return;
   }
   if (!items.length) {
     await showAppDialog({
-      title: "Pedido sin tamales",
-      message: "Agrega al menos un tamal antes de guardar la comanda.",
+      title: "Pedido sin productos",
+      message: "Agrega al menos un tamal o una bebida antes de guardar la comanda.",
       confirmText: "Entendido",
     });
     return;

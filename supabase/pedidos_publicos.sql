@@ -187,7 +187,8 @@ BEGIN
   IF (SELECT count(*) FROM jsonb_array_elements(p_detalle)) <> (SELECT count(DISTINCT value->>'tipo') FROM jsonb_array_elements(p_detalle)) THEN
     RAISE EXCEPTION 'Combina las cantidades del mismo tipo de tamal';
   END IF;
-  SELECT tipos INTO v_config FROM config ORDER BY updated_at DESC, id DESC LIMIT 1;
+  SELECT coalesce(tipos, '[]'::jsonb) || coalesce(bebidas, '[]'::jsonb)
+    INTO v_config FROM config ORDER BY updated_at DESC, id DESC LIMIT 1;
   FOR v_det IN SELECT value FROM jsonb_array_elements(p_detalle) LOOP
     v_tipo := v_det->>'tipo';
     IF NOT coalesce((v_det->>'cantidad') ~ '^[1-9][0-9]*$', false) THEN RAISE EXCEPTION 'Cantidad invalida'; END IF;

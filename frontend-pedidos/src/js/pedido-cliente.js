@@ -56,9 +56,21 @@
     const dateLabel = formatDate(data?.fecha);
     const tipos = Array.isArray(data?.tipos) ? data.tipos : [];
     const bebidas = Array.isArray(data?.bebidas) ? data.bebidas : [];
+    const hasCategoryStatus =
+      typeof data?.tamales_abiertos === "boolean" &&
+      typeof data?.bebidas_abiertos === "boolean";
+    const hasLegacyStatus = typeof data?.abierto === "boolean";
+    if (!hasCategoryStatus && !hasLegacyStatus) {
+      setOrderNav("Configuración pendiente");
+      showClosedNotice(
+        "Hay que actualizar la base de datos",
+        "En Supabase, ejecuta supabase/inventario_diario.sql después de los otros scripts SQL y vuelve a consultar.",
+      );
+      return;
+    }
     // Compatibility with the global open flag returned by earlier menu_publico versions.
-    tamalesOpen = data?.tamales_abiertos === undefined ? Boolean(data?.abierto) : Boolean(data.tamales_abiertos);
-    drinksOpen = data?.bebidas_abiertos === undefined ? Boolean(data?.abierto && bebidas.length) : Boolean(data.bebidas_abiertos);
+    tamalesOpen = typeof data.tamales_abiertos === "boolean" ? data.tamales_abiertos : data.abierto;
+    drinksOpen = typeof data.bebidas_abiertos === "boolean" ? data.bebidas_abiertos : data.abierto && bebidas.length > 0;
     ordersOpen = tamalesOpen || drinksOpen;
     activeCategory = tamalesOpen && drinksOpen ? "todos" : tamalesOpen ? "tamal" : "bebida";
     if (!ordersOpen) {
