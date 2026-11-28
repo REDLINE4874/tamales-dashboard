@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#292929" />
+    <meta name="theme-color" content="#151A17" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -23,7 +23,6 @@
       rel="stylesheet"
     />
     <script src="https://www.gstatic.com/charts/loader.js"></script>
-    <!-- Supabase JS Client (UMD) & Autenticación estilo Agendas -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="src/js/supabase-config.js"></script>
     <script src="src/js/site-auth.js" defer></script>
@@ -37,16 +36,19 @@
   </head>
   <body class="site-auth-pending">
     <div class="app">
-      <aside class="sidebar">
+      <!-- NAVEGACIÓN LATERAL -->
+      <aside class="sidebar" aria-label="Navegación principal">
         <div class="brand">
-          <span class="brand-mark">🫔</span>
-          <span class="brand-name"
-            >Tamales<br /></span
-          >
+          <span class="brand-mark" aria-hidden="true">🫔</span>
+          <div class="brand-copy">
+            <span class="brand-name">Tamales</span>
+            <span class="brand-sub">Operación diaria</span>
+          </div>
         </div>
+
         <nav class="nav">
           <button class="nav-item active" data-view="nuevo" aria-label="Nuevo pedido">
-            <span class="material-symbols-rounded nav-item-icon" aria-hidden="true">add_shopping_cart</span>
+            <span class="material-symbols-rounded nav-item-icon" aria-hidden="true">add_circle</span>
             <span class="nav-item-label">Nuevo pedido</span>
           </button>
           <button class="nav-item" data-view="activos" aria-label="Pedidos activos">
@@ -70,9 +72,12 @@
             <span class="nav-item-label">Tipos y precios</span>
           </button>
         </nav>
+
         <div class="sidebar-foot">
-          <div class="week-chip" id="currentWeekChip">Semana —</div>
-          <div class="conn-status" id="connStatus">Conectando…</div>
+          <div class="sidebar-meta">
+            <div class="week-chip" id="currentWeekChip">Semana —</div>
+            <div class="conn-status" id="connStatus">Conectando…</div>
+          </div>
           <button id="logoutBtn" class="btn-logout" type="button" aria-label="Cerrar sesión" title="Cerrar sesión">
             <svg class="logout-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M10 17l5-5-5-5M15 12H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" />
@@ -82,245 +87,337 @@
       </aside>
 
       <main class="content">
-        <!-- NUEVO PEDIDO / EDICIÓN -->
+        <!-- 1. NUEVO PEDIDO / EDICIÓN -->
         <section id="view-nuevo" class="view active">
           <header class="view-head">
-            <div class="head-title-row">
-              <h1>Elige tus productos</h1>
-            </div>
+            <span class="view-kicker">Mostrador</span>
+            <h1>Nuevo pedido</h1>
+            
           </header>
 
           <div class="form-container">
             <div class="edit-banner" id="editBanner" hidden>
               <span>Editando comanda de <strong id="editBannerCliente"></strong></span>
-              <button type="button" class="btn-ghost" id="cancelEditBtn">
+              <button type="button" class="btn-ghost btn-sm" id="cancelEditBtn">
                 Cancelar edición
               </button>
             </div>
 
-            <div class="card form-card">
-              <!-- 1. Sección Cliente -->
-              <div class="form-group">
-                <label for="clienteInput" class="form-group-title">
-                  <span class="group-icon">👤</span> Nombre del cliente
-                </label>
-                <div class="input-wrapper">
-                  <input
-                    type="text"
-                    id="clienteInput"
-                    placeholder="Nombre"
-                    autocomplete="off"
-                  />
+            <div class="form-card">
+              <div class="order-builder">
+                <!-- A. Información del cliente -->
+                <div class="form-group client-group">
+                  <label for="clienteInput" class="field-label">
+                    Nombre del cliente
+                  </label>
+                  <div class="input-wrapper">
+                    <input
+                      type="text"
+                      id="clienteInput"
+                      placeholder="Ej. María González"
+                      autocomplete="off"
+                    />
+                  </div>
+                </div>
+
+                <!-- B. Selección de productos -->
+                <div class="form-group products-group">
+                  <div class="section-bar">
+                    <span class="field-label">Menú de productos</span>
+                    <span class="section-hint">Existencias restantes</span>
+                  </div>
+
+                  <div id="itemsList" class="items-list"></div>
+
+                  <button type="button" class="btn-add-item" id="addItemBtn">
+                    <span class="add-icon">+</span> Agregar otro producto
+                  </button>
                 </div>
               </div>
 
-              <!-- 2. Sección Detalle del Pedido -->
-              <div class="form-group">
-                <div id="itemsList" class="items-list"></div>
+              <!-- C. Resumen lateral integrado -->
+              <aside class="order-summary-panel" aria-label="Resumen del pedido">
+                <div class="order-summary-card">
+                  <div class="summary-top">
+                    <span>Resumen</span>
+                    <span class="summary-status-tag" id="summaryItemCount">0 pzas</span>
+                  </div>
 
-                <button type="button" class="btn-add-item" id="addItemBtn">
-                  <span class="add-icon">+</span> Agregar otro producto
+                  <ul class="summary-lines" id="summaryItemsBreakdown">
+                    <li class="summary-empty">Selecciona productos para ver el desglose.</li>
+                  </ul>
+
+                  <div class="total-row">
+                    <span class="total-label">Total a cobrar</span>
+                    <span class="mono total-amount" id="totalEstimado">$0</span>
+                  </div>
+
+                  <div id="pedidoWarning" class="form-warning" hidden></div>
+
+                  <button type="button" class="btn-primary btn-submit-order" id="crearPedidoBtn">
+                    <span>Crear comanda</span>
+                    <span class="btn-arrow" aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. PEDIDOS ACTIVOS -->
+        <section id="view-activos" class="view">
+          <header class="view-head">
+            <span class="view-kicker">En curso</span>
+            <h1>Pedidos activos</h1>
+      
+          </header>
+
+          <div class="metrics-strip order-stats">
+            <div class="metric-block">
+              <span class="stat-label">Pendientes hoy</span>
+              <span class="stat-value mono" id="statPendientes">0</span>
+            </div>
+            <div class="metric-block">
+              <span class="stat-label">Completados (semana)</span>
+              <span class="stat-value mono" id="statCompletados">0</span>
+            </div>
+          </div>
+
+          <div class="table-toolbar" role="region" aria-label="Filtros de pedidos activos">
+            <div class="search-field">
+              <span class="material-symbols-rounded" aria-hidden="true">search</span>
+              <input
+                type="search"
+                id="activosSearchInput"
+                placeholder="Buscar por cliente, teléfono o producto…"
+                autocomplete="off"
+              />
+            </div>
+            <div class="segmented-filter" role="group" aria-label="Filtrar por origen">
+              <button type="button" class="filter-chip active" data-origin-filter="todos">Todos</button>
+              <button type="button" class="filter-chip" data-origin-filter="cliente">Cliente web</button>
+              <button type="button" class="filter-chip" data-origin-filter="panel">Mostrador</button>
+            </div>
+          </div>
+
+          <div class="orders-ledger-head" aria-hidden="true">
+            <span>Cliente</span>
+            <span>Detalle del pedido</span>
+            <span>Total</span>
+            <span class="text-right">Acciones</span>
+          </div>
+          <div id="pedidosActivosList" class="orders-ledger"></div>
+        </section>
+
+        <!-- 3. INVENTARIO -->
+        <section id="view-inventario" class="view">
+          <header class="view-head">
+            <span class="view-kicker">Existencias</span>
+            <h1>
+              Inventario — <span id="inventarioDiaLabel">hoy</span>
+            </h1>
+            <p>
+              Define las cantidades producidas para el día. Los pedidos y apartados se descuentan automáticamente.
+            </p>
+          </header>
+
+          <div class="editorial-section">
+            <div id="inventarioList" class="inventario-list"></div>
+
+            <div class="inventory-footer-bar">
+              <div class="inventory-archive-actions">
+                <p>Cierra los registros de fechas pasadas sin alterar el historial de ventas.</p>
+                <button type="button" class="btn-ghost" id="cerrarInventariosAnterioresBtn">
+                  Cerrar inventarios anteriores
                 </button>
               </div>
-
-              <!-- 3. Ticket / Resumen de Compra -->
-              <div class="order-summary-card">
-                <div class="summary-top">
-                  <span>Resumen del pedido</span>
-                  <span class="summary-status-tag">Cobro estimado</span>
-                </div>
-                <div class="total-row">
-                  <span class="total-label">Total a cobrar</span>
-                  <span class="mono total-amount" id="totalEstimado">$0</span>
-                </div>
-                <div id="pedidoWarning" class="form-warning" hidden></div>
-              </div>
-
-              <!-- 4. Botón de Acción -->
-              <button class="btn-primary btn-submit-order" id="crearPedidoBtn">
-                <span>Crear comanda</span>
-                <span class="btn-arrow">→</span>
+              <button type="button" class="btn-primary btn-save-inventory" id="guardarInventarioBtn">
+                Guardar inventario del día
               </button>
             </div>
           </div>
         </section>
 
-        <!-- PEDIDOS ACTIVOS -->
-        <section id="view-activos" class="view">
-          <header class="view-head">
-            <h1>Pedidos activos</h1>
-            <p>Marca como pagado, edita o elimina una comanda pendiente</p>
-          </header>
-          <div class="stats-row order-stats">
-            <div class="stat-card">
-              <span class="stat-label">Pedidos completados</span>
-              <span class="stat-value mono" id="statCompletados">0</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">Pedidos pendientes</span>
-              <span class="stat-value mono" id="statPendientes">0</span>
-            </div>
-          </div>
-          <div id="pedidosActivosList" class="tickets-grid"></div>
-        </section>
-
-        <!-- INVENTARIO -->
-        <section id="view-inventario" class="view">
-          <header class="view-head">
-            <h1>
-              Inventario — <span id="inventarioDiaLabel">hoy</span>
-            </h1>
-            <p>
-              Registra las cantidades disponibles para este día. Los pedidos y apartados se descuentan automáticamente.
-            </p>
-          </header>
-          <div class="card">
-            <div id="inventarioList" class="inventario-list"></div>
-            <div class="inventory-archive-actions">
-              <p>Cierra los registros de inventario de fechas pasadas. Se conserva el historial de pedidos.</p>
-              <button type="button" class="btn-ghost" id="cerrarInventariosAnterioresBtn">Cerrar inventarios anteriores</button>
-            </div>
-            <button class="btn-primary" id="guardarInventarioBtn">
-              Guardar inventario del día
-            </button>
-          </div>
-        </section>
-
-        <!-- DASHBOARD -->
+        <!-- 4. GANANCIAS -->
         <section id="view-dashboard" class="view">
           <header class="view-head">
+            <span class="view-kicker">Finanzas</span>
             <h1>Ganancias</h1>
-            <p>Resumen de ventas por semana</p>
+            <p>Ingresos registrados, utilidad acumulada y cierre operativo diario.</p>
           </header>
-          <div class="stats-row">
-            <div class="stat-card">
-              <span class="stat-label">Esta semana</span>
+
+          <div class="metrics-strip">
+            <div class="metric-block">
+              <span class="stat-label">Ventas esta semana</span>
               <span class="stat-value mono" id="statSemanaActual">$0</span>
             </div>
-            <div class="stat-card">
-              <span class="stat-label">Ganancias totales</span>
+            <div class="metric-block">
+              <span class="stat-label">Ingresos históricos</span>
               <span class="stat-value mono" id="statGananciasHistoricas">$0</span>
             </div>
-            <div class="stat-card">
-              <span class="stat-label">Utilidad histórica</span>
+            <div class="metric-block">
+              <span class="stat-label">Utilidad neta histórica</span>
               <span class="stat-value mono" id="statUtilidadHistorica">$0</span>
             </div>
           </div>
-          <div class="card chart-card">
+
+          <div class="editorial-panel chart-card">
             <div class="chart-toolbar">
-              <label for="chartMonthFilter">Ver ganancias de</label>
-              <select id="chartMonthFilter" class="chart-month-select"></select>
-              <div class="chart-month-total">
-                <span id="chartMonthLabel">Total del mes</span>
-                <strong class="mono" id="chartMonthTotal">$0</strong>
+              <div class="chart-filter-group">
+                <label for="chartMonthFilter">Periodo mensual</label>
+                <select id="chartMonthFilter" class="chart-month-select"></select>
               </div>
-              <div class="chart-month-orders">
-                <span>Pedidos completados</span>
-                <strong class="mono" id="chartMonthOrders">0</strong>
+              <div class="chart-kpis">
+                <div class="chart-month-total">
+                  <span id="chartMonthLabel">Total del mes</span>
+                  <strong class="mono" id="chartMonthTotal">$0</strong>
+                </div>
+                <div class="chart-month-orders">
+                  <span>Pedidos</span>
+                  <strong class="mono" id="chartMonthOrders">0</strong>
+                </div>
               </div>
             </div>
             <div id="chartGanancias"></div>
           </div>
-          <div class="card invest-card" id="investCardCurrent"></div>
+
+          <div class="editorial-panel invest-card" id="investCardCurrent"></div>
         </section>
 
-        <!-- HISTORICO -->
+        <!-- 5. HISTÓRICO -->
         <section id="view-historico" class="view">
           <header class="view-head">
+            <span class="view-kicker">Archivo</span>
             <h1>Histórico de ventas</h1>
-            <p>Consulta los días con inventario registrados, filtrando por mes y año</p>
+            <p>Registro cronológico de jornadas con inventario, inversión y detalle de comandas.</p>
           </header>
-          <div class="history-filters">
-            <label for="historyMonthFilter">Mes</label>
-            <select id="historyMonthFilter" class="chart-month-select"></select>
-            <label for="historyYearFilter">Año</label>
-            <select id="historyYearFilter" class="chart-month-select"></select>
+
+          <div class="history-controls-bar">
+            <div class="history-filters">
+              <div class="filter-field">
+                <label for="historyMonthFilter">Mes</label>
+                <select id="historyMonthFilter" class="chart-month-select"></select>
+              </div>
+              <div class="filter-field">
+                <label for="historyYearFilter">Año</label>
+                <select id="historyYearFilter" class="chart-month-select"></select>
+              </div>
+            </div>
+            
           </div>
+
           <div id="historyMonthlySummary" class="history-monthly-summary"></div>
           <div id="historicoList"></div>
+
           <section class="weekly-archive-section" aria-labelledby="weeklyArchiveTitle">
-            <header class="view-head">
+            <header class="sub-head">
               <h2 id="weeklyArchiveTitle">Cierres semanales anteriores</h2>
-              <p>Archivo de cierres semanales guardados antes del cambio a cierres diarios.</p>
+              <p>Archivo histórico previo al registro por jornada diaria.</p>
             </header>
             <div id="historicoSemanalList"></div>
           </section>
         </section>
 
-        <!-- TIPOS Y PRECIOS -->
+        <!-- 6. TIPOS Y PRECIOS -->
         <section id="view-config" class="view">
           <header class="view-head">
+            <span class="view-kicker">Catálogo</span>
             <h1>Tipos y precios</h1>
-            <p>Agrega, quita o renombra tipos de tamal y define el precio de cada uno.</p>
+            <p>Administra las variedades de tamales, bebidas disponibles y sus precios unitarios.</p>
           </header>
-          <div class="card form-card">
-            <div class="tipo-table-wrap">
-              <table class="tipo-table">
-                <colgroup>
-                  <col class="tipo-column-name" />
-                  <col class="tipo-column-price" />
-                  <col class="tipo-column-actions" />
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th scope="col">Tipo de tamal</th>
-                    <th scope="col">Precio</th>
-                    <th scope="col">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="tiposList"></tbody>
-              </table>
+
+          <div class="catalog-layout">
+            <div class="catalog-block">
+              <div class="section-bar">
+                <h2 class="config-subheading">Tamales</h2>
+                <button type="button" class="btn-ghost btn-sm" id="addTipoBtn">
+                  + Agregar variedad
+                </button>
+              </div>
+              <div class="tipo-table-wrap">
+                <table class="tipo-table">
+                  <colgroup>
+                    <col class="tipo-column-name" />
+                    <col class="tipo-column-price" />
+                    <col class="tipo-column-actions" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th scope="col">Variedad</th>
+                      <th scope="col">Precio unitario</th>
+                      <th scope="col">Quitar</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tiposList"></tbody>
+                </table>
+              </div>
             </div>
-            <button type="button" class="btn-add-item" id="addTipoBtn">
-              <span class="add-icon">+</span> Agregar tipo de tamal
-            </button>
-            <h2 class="config-subheading">Bebidas</h2>
-            <p class="config-help">Define cuáles atoles aparecen en el menú para clientes y su precio. La cantidad se ajusta en Inventario.</p>
-            <div class="tipo-table-wrap">
-              <table class="tipo-table beverage-config-table">
-                <colgroup><col class="beverage-product-column"><col class="beverage-price-column"><col class="beverage-menu-column"></colgroup>
-                <thead><tr><th scope="col">Producto</th><th scope="col">Precio</th><th scope="col">En el menú</th></tr></thead>
-                <tbody id="bebidasList"></tbody>
-              </table>
+
+            <div class="catalog-block">
+              <div class="section-bar">
+                <div>
+                  <h2 class="config-subheading">Bebidas y atoles</h2>
+                  <p class="config-help">Activa las bebidas visibles en el menú público y define su precio.</p>
+                </div>
+              </div>
+              <div class="tipo-table-wrap">
+                <table class="tipo-table beverage-config-table">
+                  <colgroup>
+                    <col class="beverage-product-column" />
+                    <col class="beverage-price-column" />
+                    <col class="beverage-menu-column" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th scope="col">Producto</th>
+                      <th scope="col">Precio</th>
+                      <th scope="col">Visible en menú</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bebidasList"></tbody>
+                </table>
+              </div>
             </div>
+
             <div id="configWarning" class="form-warning" hidden></div>
-            <button class="btn-primary" id="guardarConfigBtn">Guardar cambios</button>
+
+            <div class="catalog-actions">
+              <button type="button" class="btn-primary" id="guardarConfigBtn">Guardar cambios</button>
+            </div>
           </div>
         </section>
       </main>
     </div>
 
+    <!-- MODAL COBRO -->
     <div class="modal-overlay" id="modalOverlay">
-      <div class="modal">
-        <h3>Completar pedido</h3>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalCobroTitle">
+        <h3 id="modalCobroTitle">Completar pedido</h3>
         <p id="modalClienteInfo"></p>
-        <label
-          >Monto cobrado
+        <label>
+          Monto cobrado ($)
           <input type="number" id="montoCobradoInput" step="0.01" />
         </label>
         <div class="modal-actions">
-          <button class="btn-ghost" id="modalCancelBtn">Cancelar</button>
-          <button class="btn-primary" id="modalConfirmBtn">
+          <button type="button" class="btn-ghost" id="modalCancelBtn">Cancelar</button>
+          <button type="button" class="btn-primary" id="modalConfirmBtn">
             Confirmar cobro
           </button>
         </div>
       </div>
     </div>
 
+    <!-- LOADING OVERLAY -->
     <div class="loading-overlay" id="loadingOverlay" hidden aria-live="polite">
       <div class="feedback-card loading-card">
         <div class="loading-spinner" aria-hidden="true"></div>
         <h2 id="loadingTitle">Procesando…</h2>
-        <p id="loadingMessage">Estamos actualizando la información.</p>
+        <p id="loadingMessage">Actualizando información.</p>
       </div>
     </div>
 
-    <div
-      class="dialog-overlay"
-      id="appDialogOverlay"
-      hidden
-      role="presentation"
-    >
+    <!-- DIALOG GLOBAL -->
+    <div class="dialog-overlay" id="appDialogOverlay" hidden role="presentation">
       <section
         class="feedback-card app-dialog"
         role="alertdialog"
@@ -331,46 +428,50 @@
         <h2 id="appDialogTitle"></h2>
         <p id="appDialogMessage"></p>
         <div class="feedback-actions">
-          <button type="button" class="btn-ghost" id="appDialogCancel">
-            Cancelar
-          </button>
-          <button type="button" class="btn-primary" id="appDialogConfirm">
-            Aceptar
-          </button>
+          <button type="button" class="btn-ghost" id="appDialogCancel">Cancelar</button>
+          <button type="button" class="btn-primary" id="appDialogConfirm">Aceptar</button>
         </div>
       </section>
     </div>
 
+    <!-- DIALOG CANCELAR PEDIDO -->
     <dialog class="inventory-save-dialog" id="cancelOrderDialog" aria-labelledby="cancelOrderTitle" aria-describedby="cancelOrderMessage">
       <form id="cancelOrderForm">
         <h2 id="cancelOrderTitle">Cancelar pedido</h2>
         <p id="cancelOrderMessage">Escribe el motivo que verá el cliente al consultar su pedido.</p>
-        <label class="inventory-save-option cancel-reason-label" for="cancelOrderReason"><span>Motivo de cancelación</span></label>
+        <label class="inventory-save-option cancel-reason-label" for="cancelOrderReason">
+          <span>Motivo de cancelación</span>
+        </label>
         <textarea id="cancelOrderReason" required minlength="3" maxlength="500" rows="4" placeholder="Describe brevemente el motivo"></textarea>
         <div class="inventory-save-actions">
           <button type="button" class="btn-ghost" id="cancelOrderBackBtn">Volver</button>
-          <button type="submit" class="btn-primary">Confirmar cancelación</button>
+          <button type="submit" class="btn-danger">Confirmar cancelación</button>
         </div>
       </form>
     </dialog>
+
+    <!-- DIALOG GUARDAR INVENTARIO -->
     <dialog class="inventory-save-dialog" id="inventorySaveDialog" aria-labelledby="inventorySaveTitle" aria-describedby="inventorySaveMessage">
       <form method="dialog" id="inventorySaveForm">
         <h2 id="inventorySaveTitle">Guardar inventario del día</h2>
-        <p id="inventorySaveMessage">Elige qué pedidos quieres abrir al guardar.</p>
-        <label class="inventory-save-option"><input type="checkbox" id="openTamalesAfterSave"><span>Abrir pedidos de tamales</span></label>
-        <label class="inventory-save-option"><input type="checkbox" id="openDrinksAfterSave"><span>Abrir pedidos de bebidas</span></label>
+        <p id="inventorySaveMessage">Elige qué categorías quedarán abiertas para pedidos.</p>
+        <label class="inventory-save-option">
+          <input type="checkbox" id="openTamalesAfterSave" />
+          <span>Abrir pedidos de tamales</span>
+        </label>
+        <label class="inventory-save-option">
+          <input type="checkbox" id="openDrinksAfterSave" />
+          <span>Abrir pedidos de bebidas</span>
+        </label>
         <div class="inventory-save-actions">
           <button type="submit" class="btn-ghost" value="cancel">Cancelar</button>
           <button type="submit" class="btn-primary" value="save">Guardar inventario</button>
         </div>
       </form>
     </dialog>
+
     <div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
 
-    <!-- Supabase JS Client (UMD) & Autenticaci�n estilo Agendas -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="src/js/supabase-config.js"></script>
-    <script src="src/js/site-auth.js"></script>
     <script src="src/js/api.js"></script>
     <script src="src/js/controles.js"></script>
     <script src="src/js/app.js"></script>

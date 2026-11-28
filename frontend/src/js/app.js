@@ -3,12 +3,15 @@
    ========================================================== */
 
 const APP_FONT_URL =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap";
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap";
 
 function installAppFonts() {
-  document.querySelectorAll('link[href*="fonts.googleapis.com"]').forEach((link) => {
-    if (link.href !== APP_FONT_URL && !link.href.includes("Material+Symbols")) link.remove();
-  });
+  document
+    .querySelectorAll('link[href*="fonts.googleapis.com"]')
+    .forEach((link) => {
+      if (link.href !== APP_FONT_URL && !link.href.includes("Material+Symbols"))
+        link.remove();
+    });
   if (!document.querySelector(`link[href="${APP_FONT_URL}"]`)) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -19,7 +22,8 @@ function installAppFonts() {
 
 function iconSvg(path, className = "") {
   const iconNames = {
-    "M4 10.5 12 4l8 6.5v7.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 17.7z M8 19v-5h8v5 M8 10h.01 M12 10h.01 M16 10h.01": "storefront",
+    "M4 10.5 12 4l8 6.5v7.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 17.7z M8 19v-5h8v5 M8 10h.01 M12 10h.01 M16 10h.01":
+      "storefront",
     "M20 21a8 8 0 0 0-16 0 M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8": "person",
     "M12 5v14 M5 12h14": "add",
     "M5 12h14": "remove",
@@ -33,22 +37,28 @@ function iconSvg(path, className = "") {
 function installSvgIcons() {
   const brandIcon = document.querySelector(".brand-mark");
   if (brandIcon) {
-    brandIcon.innerHTML = '<img class="brand-svg" src="icons/logo.svg" alt="" aria-hidden="true">';
+    brandIcon.innerHTML =
+      '<img class="brand-svg" src="icons/logo.svg" alt="" aria-hidden="true">';
   }
   document.querySelectorAll(".site-auth-logo").forEach((logo) => {
-    logo.innerHTML = '<img class="auth-logo-svg" src="icons/logo.svg" alt="" aria-hidden="true">';
+    logo.innerHTML =
+      '<img class="auth-logo-svg" src="icons/logo.svg" alt="" aria-hidden="true">';
   });
-  document.querySelectorAll(".group-icon").forEach((icon) => {
-    icon.textContent = "";
-    icon.appendChild(document.createRange().createContextualFragment(iconSvg("M20 21a8 8 0 0 0-16 0 M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8")));
+  document.querySelectorAll(".btn-plus").forEach((button) => {
+    button.innerHTML = iconSvg("M12 5v14 M5 12h14");
   });
-  document.querySelectorAll(".btn-plus").forEach((button) => { button.innerHTML = iconSvg("M12 5v14 M5 12h14"); });
-  document.querySelectorAll(".btn-minus").forEach((button) => { button.innerHTML = iconSvg("M5 12h14"); });
-  document.querySelectorAll(".add-icon").forEach((icon) => { icon.innerHTML = iconSvg("M12 5v14 M5 12h14"); });
-  document.querySelectorAll(".btn-arrow").forEach((arrow) => { arrow.innerHTML = iconSvg("M5 12h14 M13 6l6 6-6 6"); });
+  document.querySelectorAll(".btn-minus").forEach((button) => {
+    button.innerHTML = iconSvg("M5 12h14");
+  });
+  document.querySelectorAll(".add-icon").forEach((icon) => {
+    icon.innerHTML = iconSvg("M12 5v14 M5 12h14");
+  });
+  document.querySelectorAll(".btn-arrow").forEach((arrow) => {
+    arrow.innerHTML = iconSvg("M5 12h14 M13 6l6 6-6 6");
+  });
   document.querySelectorAll(".item-remove-btn span").forEach((remove) => {
     remove.innerHTML =
-      '<svg class="remove-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+      '<svg class="remove-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   });
 }
 
@@ -56,7 +66,7 @@ installAppFonts();
 installSvgIcons();
 
 let STATE = {
-  config: { tipos: [], bebidas: [] }, // catalogo de tamales y bebidas
+  config: { tipos: [], bebidas: [] },
   pendientes: [],
   completados: [],
   resumenSemanal: [],
@@ -72,10 +82,9 @@ let STATE = {
 };
 let chartsReady = false;
 
-// Estado del formulario de "Nuevo pedido" / edición
 let creatingPedido = false;
 let editingPedidoId = null;
-let editingOriginalItems = null; // detalle original del pedido que se está editando
+let editingOriginalItems = null;
 let appDialogResolver = null;
 let toastTimer = null;
 let appDataLoaded = false;
@@ -92,35 +101,50 @@ function initApp() {
   installSvgIcons();
   setupNav();
   window.setInterval(() => {
-    if (document.visibilityState === "visible" && document.getElementById("view-activos")?.classList.contains("active")) {
+    if (
+      document.visibilityState === "visible" &&
+      document.getElementById("view-activos")?.classList.contains("active")
+    ) {
       actualizarPedidosActivos();
     }
   }, 20000);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && document.getElementById("view-activos")?.classList.contains("active")) {
+    if (
+      document.visibilityState === "visible" &&
+      document.getElementById("view-activos")?.classList.contains("active")
+    ) {
       actualizarPedidosActivos();
     }
   });
   setupAppDialog();
   setupForm();
   setupModal();
+
   const btnGuardarInv = document.getElementById("guardarInventarioBtn");
   if (btnGuardarInv) {
     btnGuardarInv.addEventListener("click", guardarInventario);
   }
-  const btnCerrarInventarios = document.getElementById("cerrarInventariosAnterioresBtn");
+
+  const btnCerrarInventarios = document.getElementById(
+    "cerrarInventariosAnterioresBtn",
+  );
   if (btnCerrarInventarios) {
     btnCerrarInventarios.addEventListener("click", async () => {
       const confirmar = await showAppDialog({
         title: "Cerrar inventarios anteriores",
-        message: "Se cerrarán los registros de inventario con fecha anterior a hoy. Se conserva el historial de pedidos y el inventario de hoy no cambia.",
+        message:
+          "Se cerrarán los registros de inventario con fecha anterior a hoy. Se conserva el historial de pedidos y el inventario de hoy no cambia.",
         confirmText: "Cerrar anteriores",
         showCancel: true,
       });
       if (!confirmar) return;
       try {
         const cerrados = await postAndSync("cerrarInventariosAnteriores");
-        showToast(cerrados ? `Se cerraron ${cerrados} registros de inventario anteriores.` : "No había inventarios anteriores abiertos.");
+        showToast(
+          cerrados
+            ? `Se cerraron ${cerrados} registros de inventario anteriores.`
+            : "No había inventarios anteriores abiertos.",
+        );
       } catch (err) {
         onError(err);
       }
@@ -128,7 +152,6 @@ function initApp() {
   }
   setupConfig();
 
-  // Si ya hay sesión en Supabase, cargar datos
   if (window.SUPABASE_AUTH_CLIENT?.auth) {
     window.SUPABASE_AUTH_CLIENT.auth.getSession().then(({ data }) => {
       if (data?.session) {
@@ -179,7 +202,7 @@ async function cargarTodo() {
     setConnStatus("Conectado", "ok");
   } catch (err) {
     onError(err);
-    setConnStatus("Sin conexión con la API", "error");
+    setConnStatus("Sin conexión", "error");
   } finally {
     hideLoading();
   }
@@ -205,16 +228,15 @@ function onDataLoaded(data) {
   const weekChip = document.getElementById("currentWeekChip");
   if (weekChip) {
     const weekNumber = STATE.semanaActualLabel.match(/Semana\s+(\d+)/i)?.[1];
-    weekChip.textContent = weekNumber ? `Semana ${weekNumber}` : STATE.semanaActualLabel;
+    weekChip.textContent = weekNumber
+      ? `SEM ${weekNumber}`
+      : STATE.semanaActualLabel;
     weekChip.title = STATE.semanaActualLabel;
     weekChip.setAttribute("aria-label", STATE.semanaActualLabel);
   }
 
   const invLabel = document.getElementById("inventarioDiaLabel");
   if (invLabel) invLabel.textContent = data.fechaOperativaLabel || "hoy";
-
-  const dashLabel = document.getElementById("dashboardSemanaLabel");
-  if (dashLabel) dashLabel.textContent = (data.semanaActualLabel || "").toLowerCase();
 
   if (!document.querySelector("#itemsList .item-row")) addItemRow();
   else refreshItemRowOptions();
@@ -226,9 +248,6 @@ function onDataLoaded(data) {
   renderInvestCurrent();
   renderHistorico();
   renderConfig();
-  // La respuesta del guardado trae el inventario actualizado. Revalidar
-  // explícitamente el pedido también cubre el caso en que el warning estaba
-  // visible antes de guardar el stock.
   refreshFormState();
   installSvgIcons();
   if (chartsReady) drawChart();
@@ -245,9 +264,11 @@ async function actualizarPedidosActivos() {
     pedidosActivosRefreshFailed = false;
   } catch (err) {
     console.error("No se pudieron actualizar los pedidos activos.", err);
-    setConnStatus("Error al actualizar pedidos", "error");
+    setConnStatus("Error de red", "error");
     if (!pedidosActivosRefreshFailed) {
-      showToast("No se pudieron actualizar los pedidos activos. Revisa la conexión.");
+      showToast(
+        "No se pudieron actualizar los pedidos activos. Revisa la conexión.",
+      );
     }
     pedidosActivosRefreshFailed = true;
   } finally {
@@ -353,16 +374,54 @@ function showToast(message) {
 
 function actionFeedback(action) {
   const messages = {
-    crearPedido: ["Creando el pedido…", "Guardando la comanda y reservando el inventario.", "Pedido creado y guardado."],
-    editarPedido: ["Guardando cambios…", "Actualizando el pedido y revisando el inventario.", "Cambios del pedido guardados."],
-    completarPedido: ["Registrando el pago…", "Actualizando el estado y las ganancias.", "Pago registrado correctamente."],
-    eliminarPedido: ["Cancelando pedido…", "Actualizando el inventario y guardando el aviso al cliente.", "Pedido cancelado; el aviso quedó disponible para el cliente."],
-    guardarInventario: ["Guardando inventario…", "Actualizando las cantidades del día.", "Inventario del día guardado."],
-    guardarCierreDiario: ["Guardando cierre diario...", "Validando el inventario y registrando la inversi\u00f3n del d\u00eda.", "Cierre diario guardado."],
-    cambiarEstadoPedidos: ["Actualizando pedidos…", "Cambiando si los clientes pueden enviar pedidos.", "Estado de pedidos actualizado."],
-    guardarConfig: ["Guardando configuración…", "Actualizando los tipos y precios.", "Configuración guardada."],
+    crearPedido: [
+      "Creando comanda…",
+      "Guardando pedido y reservando inventario.",
+      "Comanda creada.",
+    ],
+    editarPedido: [
+      "Guardando cambios…",
+      "Actualizando pedido e inventario.",
+      "Comanda actualizada.",
+    ],
+    completarPedido: [
+      "Registrando pago…",
+      "Actualizando estado y ganancias.",
+      "Pago registrado.",
+    ],
+    eliminarPedido: [
+      "Cancelando pedido…",
+      "Devolviendo piezas al inventario.",
+      "Pedido cancelado.",
+    ],
+    guardarInventario: [
+      "Guardando inventario…",
+      "Actualizando existencias del día.",
+      "Inventario guardado.",
+    ],
+    guardarCierreDiario: [
+      "Guardando cierre…",
+      "Registrando inversión de la jornada.",
+      "Cierre diario guardado.",
+    ],
+    cambiarEstadoPedidos: [
+      "Actualizando menú…",
+      "Cambiando disponibilidad para clientes.",
+      "Disponibilidad actualizada.",
+    ],
+    guardarConfig: [
+      "Guardando catálogo…",
+      "Actualizando variedades y precios.",
+      "Catálogo guardado.",
+    ],
   };
-  return messages[action] || ["Guardando…", "Actualizando la información.", "Cambios guardados."];
+  return (
+    messages[action] || [
+      "Guardando…",
+      "Actualizando información.",
+      "Cambios guardados.",
+    ]
+  );
 }
 
 async function syncAfterAction(action) {
@@ -423,7 +482,7 @@ async function postAndSync(action, payload) {
     showToast(successMessage);
     return data;
   } catch (err) {
-    setConnStatus("Error al sincronizar", "error");
+    setConnStatus("Error de sincronización", "error");
     throw err;
   } finally {
     hideLoading();

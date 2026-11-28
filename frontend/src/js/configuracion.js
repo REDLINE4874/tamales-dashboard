@@ -1,5 +1,5 @@
 /* ==========================================================
-   TIPOS Y PRECIOS (Config)
+   TIPOS Y PRECIOS (Catálogo)
    ========================================================== */
 
 function setupConfig() {
@@ -16,16 +16,17 @@ function addTipoRow(tipo, precio) {
   const row = document.createElement("tr");
   row.className = "tipo-row";
   row.innerHTML = `
-    <td><input type="text" class="tipo-nombre" placeholder="Nombre del tipo" value="${escapeHtml(tipo || "")}"></td>
+    <td><input type="text" class="tipo-nombre" placeholder="Ej. Mole negro" value="${escapeHtml(tipo || "")}"></td>
     <td><label class="tipo-price-input"><span>$</span><input type="number" class="tipo-precio" min="0" step="0.01" placeholder="0.00" value="${precio !== "" && precio != null ? precio : ""}"></label></td>
-    <td><button type="button" class="item-remove-btn" aria-label="Eliminar tipo de tamal"><span aria-hidden="true"></span></button></td>
+    <td><button type="button" class="item-remove-btn" aria-label="Eliminar variedad"><span aria-hidden="true"></span></button></td>
   `;
-  row.querySelector(".item-remove-btn").addEventListener("click", () => row.remove());
+  row
+    .querySelector(".item-remove-btn")
+    .addEventListener("click", () => row.remove());
   list.appendChild(row);
   installSvgIcons();
 }
 
-/** Vuelve a dibujar la lista de tipos/precios a partir de STATE.config. */
 function renderConfig() {
   const list = document.getElementById("tiposList");
   list.innerHTML = "";
@@ -37,16 +38,22 @@ function renderConfig() {
   }
 
   const bebidaList = document.getElementById("bebidasList");
-  const bebidas = STATE.config.bebidas?.length ? STATE.config.bebidas : [
-    { tipo: "Atole chico (500 ml)", precio: 0, activo: false },
-    { tipo: "Atole grande (1 L)", precio: 0, activo: false },
-  ];
-  bebidaList.innerHTML = bebidas.map((bebida) => `
+  const bebidas = STATE.config.bebidas?.length
+    ? STATE.config.bebidas
+    : [
+        { tipo: "Atole chico (500 ml)", precio: 0, activo: false },
+        { tipo: "Atole grande (1 L)", precio: 0, activo: false },
+      ];
+  bebidaList.innerHTML = bebidas
+    .map(
+      (bebida) => `
     <tr class="bebida-row" data-tipo="${escapeHtml(bebida.tipo)}">
-      <td>${escapeHtml(bebida.tipo)}</td>
+      <td><strong>${escapeHtml(bebida.tipo)}</strong></td>
       <td><label class="tipo-price-input"><span>$</span><input type="number" class="bebida-precio" min="0" step="0.01" value="${Number(bebida.precio || 0)}"></label></td>
       <td><input type="checkbox" class="beverage-enabled" aria-label="Mostrar ${escapeHtml(bebida.tipo)} en el menú" ${bebida.activo ? "checked" : ""}></td>
-    </tr>`).join("");
+    </tr>`,
+    )
+    .join("");
 }
 
 async function guardarConfigTipos() {
@@ -61,7 +68,7 @@ async function guardarConfigTipos() {
   document.querySelectorAll("#tiposList .tipo-row").forEach((row) => {
     const tipo = row.querySelector(".tipo-nombre").value.trim();
     const precioVal = row.querySelector(".tipo-precio").value;
-    if (!tipo && precioVal === "") return; // renglón vacío, se ignora
+    if (!tipo && precioVal === "") return;
 
     if (!tipo) {
       error = "Todos los tipos necesitan un nombre.";
