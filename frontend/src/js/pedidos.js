@@ -192,7 +192,7 @@ function refreshFormState() {
     const entries = [...cantidadPorTipo.entries()].filter(([, qty]) => qty > 0);
     if (!entries.length) {
       breakdown.innerHTML =
-        '<li class="summary-empty">Selecciona productos para ver el desglose.</li>';
+        '<li class="summary-empty">Agrega productos para ver el resumen de tu pedido.</li>';
     } else {
       breakdown.innerHTML = entries
         .map(([tipo, qty]) => {
