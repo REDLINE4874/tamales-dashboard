@@ -1941,6 +1941,30 @@ textarea:focus {
   font-weight: 600;
 }
 
+.site-auth-form input {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid rgba(190, 204, 193, 0.3);
+  border-radius: var(--radius);
+  background: var(--paper-pure);
+  color: var(--ink);
+  font-size: 14px;
+  opacity: 1;
+}
+
+.site-auth-form input::placeholder {
+  color: var(--graphite);
+  opacity: 0.8;
+}
+
+.site-auth-form input:focus {
+  border-color: var(--yellow);
+  background: var(--paper-pure);
+  box-shadow: 0 0 0 3px rgba(231, 188, 79, 0.18);
+}
+
 .site-auth-submit {
   width: 100%;
   min-height: 42px;
