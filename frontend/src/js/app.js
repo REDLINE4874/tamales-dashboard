@@ -38,11 +38,11 @@ function installSvgIcons() {
   const brandIcon = document.querySelector(".brand-mark");
   if (brandIcon) {
     brandIcon.innerHTML =
-      '<img class="brand-svg" src="icons/logo.svg" alt="" aria-hidden="true">';
+      '<img class="brand-svg" src="icons/icono-app.svg" alt="" aria-hidden="true">';
   }
   document.querySelectorAll(".site-auth-logo").forEach((logo) => {
     logo.innerHTML =
-      '<img class="auth-logo-svg" src="icons/logo.svg" alt="" aria-hidden="true">';
+      '<img class="auth-logo-svg" src="icons/icono-app.svg" alt="" aria-hidden="true">';
   });
   document.querySelectorAll(".btn-plus").forEach((button) => {
     button.innerHTML = iconSvg("M12 5v14 M5 12h14");

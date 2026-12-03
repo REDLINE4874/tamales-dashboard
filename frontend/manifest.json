@@ -11,7 +11,7 @@
   "lang": "es-MX",
   "icons": [
     {
-      "src": "icons/logo.svg",
+      "src": "icons/icono-app.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

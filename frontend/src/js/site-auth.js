@@ -18,7 +18,9 @@ siteAuthScreen.id = "siteAuthScreen";
 siteAuthScreen.setAttribute("aria-labelledby", "siteAuthTitle");
 siteAuthScreen.innerHTML = `
   <div class="site-auth-card">
-    <div class="site-auth-logo">🫔</div>
+    <div class="site-auth-logo">
+      <img class="auth-logo-svg" src="icons/icono-app.svg" alt="" />
+    </div>
     <h1 id="siteAuthTitle">Iniciar sesión</h1>
     <p class="site-auth-page-name">TAMALES — PANEL DE CONTROL</p>
     
