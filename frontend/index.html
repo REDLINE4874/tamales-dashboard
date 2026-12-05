@@ -38,6 +38,16 @@
     <div class="app">
       <!-- NAVEGACIÓN LATERAL -->
       <aside class="sidebar" aria-label="Navegación principal">
+        <button
+          class="hamburger-btn"
+          id="menuToggleBtn"
+          type="button"
+          aria-label="Abrir menú"
+          aria-expanded="false"
+          aria-controls="mobileNavDrawer"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+        </button>
         <div class="brand">
           <span class="brand-mark" aria-hidden="true">
             <img class="brand-svg" src="icons/icono-app.svg" alt="" />
@@ -88,13 +98,58 @@
         </div>
       </aside>
 
+      <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+      <nav
+        class="nav nav-drawer drawer-nav"
+        id="mobileNavDrawer"
+        aria-label="Secciones"
+        aria-hidden="true"
+        inert
+      >
+        <div class="drawer-header">
+          <span>Menú</span>
+          <button
+            class="drawer-close-btn"
+            id="closeNavDrawer"
+            type="button"
+            aria-label="Cerrar menú"
+          >
+            <span class="material-symbols-rounded" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <button class="nav-item" data-view="nuevo" aria-label="Nuevo pedido">
+          <span class="material-symbols-rounded nav-item-icon" aria-hidden="true">add_circle</span>
+          <span class="nav-item-label">Nuevo pedido</span>
+        </button>
+        <button class="nav-item" data-view="activos" aria-label="Pedidos activos">
+          <span class="material-symbols-rounded nav-item-icon" aria-hidden="true">receipt_long</span>
+          <span class="nav-item-label">Pedidos activos</span>
+        </button>
+        <button class="nav-item" data-view="inventario" aria-label="Inventario">
+          <span class="material-symbols-rounded nav-item-icon" aria-hidden="true">inventory_2</span>
+          <span class="nav-item-label">Inventario</span>
+        </button>
+        <button class="nav-item" data-view="dashboard" aria-label="Ganancias">
+          <span class="material-symbols-rounded nav-item-icon" aria-hidden="true">monitoring</span>
+          <span class="nav-item-label">Ganancias</span>
+        </button>
+        <button class="nav-item" data-view="historico" aria-label="Histórico">
+          <span class="material-symbols-rounded nav-item-icon" aria-hidden="true">history</span>
+          <span class="nav-item-label">Histórico</span>
+        </button>
+        <button class="nav-item" data-view="config" aria-label="Tipos y precios">
+          <span class="material-symbols-rounded nav-item-icon" aria-hidden="true">sell</span>
+          <span class="nav-item-label">Tipos y precios</span>
+        </button>
+      </nav>
+
       <main class="content">
         <!-- 1. NUEVO PEDIDO / EDICIÓN -->
         <section id="view-nuevo" class="view active">
-          <header class="view-head">
+          <header class="view-head delivery-head">
             <span class="view-kicker">Mostrador</span>
             <h1>Nuevo pedido</h1>
-            
+            <p>Elige productos y arma la comanda.</p>
           </header>
 
           <div class="form-container">
@@ -109,6 +164,13 @@
               <div class="order-builder">
                 <!-- A. Información del cliente -->
                 <div class="form-group client-group">
+                  <div class="client-heading">
+                    <span class="material-symbols-rounded client-heading-icon" aria-hidden="true">person</span>
+                    <div class="client-heading-copy">
+                      <span class="client-heading-title">Datos del cliente</span>
+                      <span class="client-heading-subtitle">¿Quién recoge el pedido?</span>
+                    </div>
+                  </div>
                   <label for="clienteInput" class="field-label">
                     Nombre del cliente
                   </label>
@@ -125,14 +187,24 @@
                 <!-- B. Selección de productos -->
                 <div class="form-group products-group">
                   <div class="section-bar">
-                    <span class="field-label">Menú de productos</span>
-                    <span class="section-hint">Existencias restantes</span>
+                    <div class="section-heading">
+                      <span class="material-symbols-rounded section-heading-icon" aria-hidden="true">restaurant_menu</span>
+                      <div class="section-heading-copy">
+                        <span class="field-label">Menú de hoy</span>
+                        <span class="section-caption">Elige productos y cantidades</span>
+                      </div>
+                    </div>
+                    <span class="section-hint">
+                      <span class="material-symbols-rounded" aria-hidden="true">inventory_2</span>
+                      Existencias
+                    </span>
                   </div>
 
                   <div id="itemsList" class="items-list"></div>
+                  <div id="pedidoWarning" class="form-warning" hidden></div>
 
                   <button type="button" class="btn-add-item" id="addItemBtn">
-                    <span class="add-icon">+</span> Agregar otro producto
+                    <span class="add-icon">+</span> Añadir otro producto
                   </button>
                 </div>
               </div>
@@ -141,7 +213,10 @@
               <aside class="order-summary-panel" aria-label="Resumen del pedido">
                 <div class="order-summary-card">
                   <div class="summary-top">
-                    <span>Tu pedido</span>
+                    <span class="summary-title">
+                      <span class="material-symbols-rounded" aria-hidden="true">shopping_bag</span>
+                      Tu pedido
+                    </span>
                     <span class="summary-status-tag" id="summaryItemCount">0 pzas</span>
                   </div>
 
@@ -153,8 +228,6 @@
                     <span class="total-label">Total del pedido</span>
                     <span class="mono total-amount" id="totalEstimado">$0</span>
                   </div>
-
-                  <div id="pedidoWarning" class="form-warning" hidden></div>
 
                   <button type="button" class="btn-primary btn-submit-order" id="crearPedidoBtn">
                     <span>Confirmar pedido</span>
@@ -251,15 +324,15 @@
           <div class="metrics-strip">
             <div class="metric-block">
               <span class="stat-label">Ventas esta semana</span>
-              <span class="stat-value mono" id="statSemanaActual">$0</span>
+              <span class="stat-value mono price-value" id="statSemanaActual">$0</span>
             </div>
             <div class="metric-block">
               <span class="stat-label">Ingresos históricos</span>
-              <span class="stat-value mono" id="statGananciasHistoricas">$0</span>
+              <span class="stat-value mono price-value" id="statGananciasHistoricas">$0</span>
             </div>
             <div class="metric-block">
               <span class="stat-label">Utilidad neta histórica</span>
-              <span class="stat-value mono" id="statUtilidadHistorica">$0</span>
+              <span class="stat-value mono price-value" id="statUtilidadHistorica">$0</span>
             </div>
           </div>
 
@@ -402,7 +475,7 @@
         </label>
         <div class="modal-actions">
           <button type="button" class="btn-ghost" id="modalCancelBtn">Cancelar</button>
-          <button type="button" class="btn-primary" id="modalConfirmBtn">
+          <button type="button" class="btn-primary btn-payment" id="modalConfirmBtn">
             Confirmar cobro
           </button>
         </div>

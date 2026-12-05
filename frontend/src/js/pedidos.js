@@ -11,9 +11,12 @@ function addItemRow(presetTipo, presetCantidad) {
 
   row.innerHTML = `
     <div class="item-row-main">
-      <div class="item-type-group">
-        <select class="item-tipo" aria-label="Tipo de producto">${optionsHTML()}</select>
-        <div class="item-hint"></div>
+      <div class="item-product">
+        <span class="material-symbols-rounded item-product-icon" aria-hidden="true">restaurant</span>
+        <div class="item-type-group">
+          <select class="item-tipo" aria-label="Tipo de producto">${optionsHTML()}</select>
+          <div class="item-hint"></div>
+        </div>
       </div>
       <div class="item-row-actions">
         <div class="cant-control">
@@ -81,7 +84,7 @@ function optionsHTML() {
       const precio = Number(item.precio || 0);
       const prefix = item.categoria === "bebida" ? "Bebida · " : "";
       const label = `${prefix}${item.tipo} ($${precio})`;
-      return `<option value="${escapeHtml(item.tipo)}">${escapeHtml(label)}</option>`;
+      return `<option value="${escapeHtml(item.tipo)}" data-product-label="${escapeHtml(prefix + item.tipo)}" data-price="${precio}">${escapeHtml(label)}</option>`;
     })
     .join("");
 }
@@ -199,7 +202,7 @@ function refreshFormState() {
           const subtotal = qty * precioDeTipo(tipo);
           return `<li>
             <span>${escapeHtml(tipo)} <span class="summary-line-qty">×${qty}</span></span>
-            <span class="mono">$${subtotal.toFixed(Number.isInteger(subtotal) ? 0 : 2)}</span>
+            <span class="mono price-value">$${subtotal.toFixed(Number.isInteger(subtotal) ? 0 : 2)}</span>
           </li>`;
         })
         .join("");
@@ -420,24 +423,29 @@ function renderPedidosActivos() {
     .map(
       (p) => `
     <article class="order-row-item ${p.origen === "cliente" ? "order-row--cliente" : ""}">
-      <div class="order-client-cell">
-        <div class="order-client-name-row">
+      <div class="ticket-hero">
+        <div class="order-client-cell">
+          <span class="ticket-source-badge">${p.origen === "cliente" ? "Web" : "Mostrador"}</span>
           <span class="ticket-cliente">${escapeHtml(p.cliente)}</span>
-          ${p.origen === "cliente" ? '<span class="ticket-source-badge">Web</span>' : ""}
+          ${p.telefono ? `<a class="ticket-phone" href="tel:${String(p.telefono).replace(/[^+\d]/g, "")}">${escapeHtml(p.telefono)}</a>` : ""}
         </div>
-        ${p.telefono ? `<a class="ticket-phone" href="tel:${String(p.telefono).replace(/[^+\d]/g, "")}">${escapeHtml(p.telefono)}</a>` : ""}
+        <div class="ticket-total">
+          <span class="ticket-total-label">Total</span>
+          <strong class="mono price-value">$${Number(p.montoEsperado).toFixed(0)}</strong>
+        </div>
       </div>
 
-      <ul class="ticket-detalle">
-        ${p.detalle.map((d) => `<li><span>${escapeHtml(d.tipo)}</span><strong>×${d.cantidad}</strong></li>`).join("")}
-      </ul>
-
-      <span class="ticket-total mono">$${Number(p.montoEsperado).toFixed(0)}</span>
+      <div class="ticket-info">
+        <span class="ticket-section-label">Detalle del pedido</span>
+        <ul class="ticket-detalle">
+          ${p.detalle.map((d) => `<li><span>${escapeHtml(d.tipo)}</span><strong>×${d.cantidad}</strong></li>`).join("")}
+        </ul>
+      </div>
 
       <div class="ticket-actions">
         <button type="button" class="ticket-edit-btn" onclick="abrirEdicionPedido('${p.id}')">Editar</button>
         <button type="button" class="ticket-delete-btn" onclick="eliminarPedido('${p.id}')">Cancelar</button>
-        <button type="button" class="ticket-complete-btn" onclick="abrirModal('${p.id}', '${escapeHtml(p.cliente)}', ${p.montoEsperado})">Cobrar</button>
+        <button type="button" class="ticket-complete-btn btn-payment" onclick="abrirModal('${p.id}', '${escapeHtml(p.cliente)}', ${p.montoEsperado})">Cobrar</button>
       </div>
     </article>
   `,

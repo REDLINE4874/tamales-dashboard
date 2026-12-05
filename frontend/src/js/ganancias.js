@@ -87,7 +87,11 @@ function renderChartMonthFilter() {
 
 function drawChart() {
   const el = document.getElementById("chartGanancias");
-  if (!el) return;
+  const view = document.getElementById("view-dashboard");
+  if (!el || !view?.classList.contains("active")) return;
+  const priceAccent = getComputedStyle(document.documentElement)
+    .getPropertyValue("--price-accent")
+    .trim();
 
   const monthFilter = document.getElementById("chartMonthFilter");
   const selectedMonth = monthFilter ? monthFilter.value : "";
@@ -124,7 +128,7 @@ function drawChart() {
     dataTable.addRow([
       s.label.replace("Semana ", "S").replace(/ de .*/, ""),
       s.total,
-      "color: #FFD400; stroke-color: #1D1D1B; stroke-width: 1.5",
+      `color: ${priceAccent}; stroke-color: ${priceAccent}; stroke-width: 1.5`,
     ]),
   );
 
@@ -134,7 +138,7 @@ function drawChart() {
   const options = {
     backgroundColor: "transparent",
     legend: { position: "none" },
-    colors: ["#FFD400"],
+    colors: [priceAccent],
     chartArea: {
       left: isMobile ? "18%" : "10%",
       top: 18,
@@ -144,14 +148,14 @@ function drawChart() {
       height: isMobile ? "68%" : "75%",
     },
     hAxis: {
-      textStyle: { color: "#1D1D1B", fontName: "JetBrains Mono", fontSize },
+      textStyle: { color: "#C4C7C5", fontName: "JetBrains Mono", fontSize },
       gridlines: { color: "transparent" },
-      baselineColor: "#3A3936",
+      baselineColor: "#444746",
     },
     vAxis: {
-      textStyle: { color: "#5E5B54", fontName: "JetBrains Mono", fontSize },
-      gridlines: { color: "#B8B2A6" },
-      baselineColor: "#3A3936",
+      textStyle: { color: priceAccent, fontName: "JetBrains Mono", fontSize },
+      gridlines: { color: "#444746" },
+      baselineColor: "#8E918F",
       format: "$#",
     },
     bar: { groupWidth: "46%" },
@@ -166,9 +170,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (chartsReady) drawChart();
     });
   document
-    .querySelector('.nav-item[data-view="dashboard"]')
-    ?.addEventListener("click", () => {
-      if (chartsReady && STATE.resumenSemanal.length) drawChart();
+    .querySelectorAll('.nav-item[data-view="dashboard"]')
+    .forEach((item) => {
+      item.addEventListener("click", () => {
+        requestAnimationFrame(() => {
+          if (chartsReady && STATE.resumenSemanal.length) drawChart();
+        });
+      });
     });
   document
     .getElementById("historySearchInput")
@@ -229,13 +237,13 @@ function renderInvestCurrent() {
     const utilidad = ventas - Number(cierre.inversion || 0);
     el.innerHTML = `<h3>Cierre operativo — ${label}</h3>
       <div class="invest-summary">
-        <span>Ventas: <strong class="mono">$${ventas.toFixed(2)}</strong></span>
-        <span>Inversión: <strong class="mono">$${Number(cierre.inversion).toFixed(2)}</strong></span>
-        <span class="utilidad ${utilidad >= 0 ? "pos" : "neg"}">Utilidad neta: <strong class="mono">$${utilidad.toFixed(2)}</strong></span>
+        <span>Ventas: <strong class="mono price-value">$${ventas.toFixed(2)}</strong></span>
+        <span>Inversión: <strong class="mono price-value">$${Number(cierre.inversion).toFixed(2)}</strong></span>
+        <span class="utilidad ${utilidad >= 0 ? "pos" : "neg"}">Utilidad neta: <strong class="mono price-value">$${utilidad.toFixed(2)}</strong></span>
       </div>`;
   } else {
     el.innerHTML = `<h3>Cierre operativo — ${label}</h3>
-      <p class="invest-hint">Ventas completadas hoy: <strong class="mono">$${ventas.toFixed(2)}</strong>. Registra el costo de insumos de la jornada.</p>
+      <p class="invest-hint">Ventas completadas hoy: <strong class="mono price-value">$${ventas.toFixed(2)}</strong>. Registra el costo de insumos de la jornada.</p>
       <div class="invest-form">
         <input type="number" min="0" class="invest-input" id="invest-input-current" placeholder="Inversión del día ($)" step="0.01">
         <button type="button" class="btn-primary" onclick='registrarCierreDiario("${fecha}")'>Cerrar jornada</button>
@@ -395,11 +403,11 @@ function renderHistorico() {
   document.getElementById("historyMonthlySummary").innerHTML = `
     <div class="history-monthly-card">
       <span class="stat-label">Ventas del mes</span>
-      <strong class="stat-value mono">$${totalVentas.toFixed(2)}</strong>
+      <strong class="stat-value mono price-value">$${totalVentas.toFixed(2)}</strong>
     </div>
     <div class="history-monthly-card">
       <span class="stat-label">${pendientes ? "Utilidad provisional" : "Utilidad del mes"}</span>
-      <strong class="stat-value mono ${utilidad >= 0 ? "pos" : "neg"}">$${utilidad.toFixed(2)}</strong>
+      <strong class="stat-value mono price-value ${utilidad >= 0 ? "pos" : "neg"}">$${utilidad.toFixed(2)}</strong>
       ${pendientes ? `<span class="history-monthly-note">Falta${pendientes === 1 ? "" : "n"} cerrar ${pendientes} día${pendientes === 1 ? "" : "s"} con inventario.</span>` : ""}
     </div>`;
 
@@ -414,16 +422,16 @@ function renderHistorico() {
         const inversionHtml =
           day.inversion == null
             ? `<div class="invest-form"><input type="number" min="0" class="invest-input" id="daily-invest-${index}" placeholder="Inversión ($)" step="0.01"><button type="button" class="btn-ghost btn-sm" onclick='registrarCierreHistorico("${day.fecha}", ${index})'>Cerrar</button></div>`
-            : `<span class="mono">$${day.inversion.toFixed(2)}</span>`;
+            : `<span class="mono price-value">$${day.inversion.toFixed(2)}</span>`;
         const utilidadHtml =
           utilidadDia == null
             ? '<span class="utilidad-pill pending">Pendiente</span>'
-            : `<span class="utilidad ${utilidadDia >= 0 ? "pos" : "neg"} mono">$${utilidadDia.toFixed(2)}</span>`;
+            : `<span class="utilidad ${utilidadDia >= 0 ? "pos" : "neg"} mono price-value">$${utilidadDia.toFixed(2)}</span>`;
         const pedidosHtml = day.pedidos.length
           ? day.pedidos
               .map(
                 (pedido) =>
-                  `<div class="pedido-row"><div><div class="p-cliente">${escapeHtml(pedido.cliente)}</div><div class="p-detalle">${pedido.detalle.map((item) => escapeHtml(item.tipo) + " ×" + item.cantidad).join(", ")}</div></div><div class="mono">$${Number(pedido.montoCobrado || 0).toFixed(2)}</div></div>`,
+                  `<div class="pedido-row"><div><div class="p-cliente">${escapeHtml(pedido.cliente)}</div><div class="p-detalle">${pedido.detalle.map((item) => escapeHtml(item.tipo) + " ×" + item.cantidad).join(", ")}</div></div><div class="mono price-value">$${Number(pedido.montoCobrado || 0).toFixed(2)}</div></div>`,
               )
               .join("")
           : '<div class="empty-state">No hay pedidos completados este día.</div>';
@@ -437,7 +445,7 @@ function renderHistorico() {
         return `<tr>
         <th scope="row">${dateLabel}</th>
         <td data-label="Pedidos" class="mono">${day.pedidos.length}</td>
-        <td data-label="Ventas" class="mono">$${day.ventas.toFixed(2)}</td>
+        <td data-label="Ventas" class="mono price-value">$${day.ventas.toFixed(2)}</td>
         <td data-label="Inversión">${inversionHtml}</td>
         <td data-label="Utilidad">${utilidadHtml}</td>
         <td data-label="Detalle"><button type="button" class="btn-ghost btn-sm history-detail-toggle" aria-expanded="false" aria-controls="day-detail-${index}" onclick="toggleDay(${index})">Ver detalle</button></td>
@@ -472,7 +480,7 @@ function renderHistoricoSemanal(records, year, month) {
         ? pedidos
             .map(
               (pedido) =>
-                `<div class="pedido-row"><div><div class="p-cliente">${escapeHtml(pedido.cliente)}</div><div class="p-detalle">${pedido.detalle.map((item) => `${escapeHtml(item.tipo)} ×${item.cantidad}`).join(", ")}</div></div><div class="mono">$${Number(pedido.montoCobrado || 0).toFixed(2)}</div></div>`,
+                `<div class="pedido-row"><div><div class="p-cliente">${escapeHtml(pedido.cliente)}</div><div class="p-detalle">${pedido.detalle.map((item) => `${escapeHtml(item.tipo)} ×${item.cantidad}`).join(", ")}</div></div><div class="mono price-value">$${Number(pedido.montoCobrado || 0).toFixed(2)}</div></div>`,
             )
             .join("")
         : '<div class="empty-state">No hay pedidos completados registrados en esta semana.</div>';
@@ -481,9 +489,9 @@ function renderHistoricoSemanal(records, year, month) {
       return `<tr>
       <th scope="row">${escapeHtml(summary.label)}</th>
       <td data-label="Pedidos" class="mono">${summary.pedidos}</td>
-      <td data-label="Ventas" class="mono">$${Number(summary.total).toFixed(2)}</td>
-      <td data-label="Inversión" class="mono">$${Number(summary.inversion).toFixed(2)}</td>
-      <td data-label="Utilidad"><span class="utilidad ${utilidad >= 0 ? "pos" : "neg"} mono">$${utilidad.toFixed(2)}</span></td>
+      <td data-label="Ventas" class="mono price-value">$${Number(summary.total).toFixed(2)}</td>
+      <td data-label="Inversión" class="mono price-value">$${Number(summary.inversion).toFixed(2)}</td>
+      <td data-label="Utilidad"><span class="utilidad ${utilidad >= 0 ? "pos" : "neg"} mono price-value">$${utilidad.toFixed(2)}</span></td>
       <td data-label="Detalle"><button type="button" class="btn-ghost btn-sm history-detail-toggle" aria-expanded="false" aria-controls="week-archive-detail-${index}" onclick="toggleWeeklyArchive(${index})">Ver detalle</button></td>
     </tr>
     <tr class="history-detail-row" id="week-archive-detail-${index}"><td colspan="6"><div class="history-week-detail">${detalle}</div></td></tr>`;

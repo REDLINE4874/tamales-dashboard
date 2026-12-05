@@ -175,22 +175,63 @@ function setConnStatus(text, cls) {
 }
 
 function setupNav() {
-  document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+  const navItems = document.querySelectorAll(".nav-item[data-view]");
+  navItems.forEach((btn) => {
     btn.addEventListener("click", () => {
-      document
-        .querySelectorAll(".nav-item")
-        .forEach((b) => b.classList.remove("active"));
+      navItems.forEach((item) => {
+        item.classList.toggle("active", item.dataset.view === btn.dataset.view);
+      });
       document
         .querySelectorAll(".view")
         .forEach((v) => v.classList.remove("active"));
-      btn.classList.add("active");
       const targetView = document.getElementById("view-" + btn.dataset.view);
       if (targetView) {
         targetView.classList.add("active");
       }
       if (btn.dataset.view === "activos") actualizarPedidosActivos();
+      if (document.querySelector(".app")?.classList.contains("drawer-open")) {
+        setMobileNavOpen(false);
+      }
     });
   });
+
+  const toggleButton = document.getElementById("menuToggleBtn");
+  const closeButton = document.getElementById("closeNavDrawer");
+  const backdrop = document.getElementById("drawerBackdrop");
+
+  toggleButton?.addEventListener("click", () => {
+    const isOpen = toggleButton.getAttribute("aria-expanded") === "true";
+    setMobileNavOpen(!isOpen);
+  });
+  closeButton?.addEventListener("click", () => setMobileNavOpen(false));
+  backdrop?.addEventListener("click", () => setMobileNavOpen(false));
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Escape" &&
+      document.querySelector(".app")?.classList.contains("drawer-open")
+    ) {
+      setMobileNavOpen(false);
+    }
+  });
+}
+
+function setMobileNavOpen(isOpen) {
+  const app = document.querySelector(".app");
+  const toggleButton = document.getElementById("menuToggleBtn");
+  const drawer = document.getElementById("mobileNavDrawer");
+  if (!app || !toggleButton || !drawer) return;
+
+  app.classList.toggle("drawer-open", isOpen);
+  toggleButton.setAttribute("aria-expanded", String(isOpen));
+  toggleButton.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
+  drawer.setAttribute("aria-hidden", String(!isOpen));
+  if (isOpen) {
+    drawer.removeAttribute("inert");
+    drawer.querySelector(".nav-item")?.focus();
+  } else {
+    drawer.setAttribute("inert", "");
+    toggleButton.focus();
+  }
 }
 
 async function cargarTodo() {

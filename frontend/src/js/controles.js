@@ -98,7 +98,11 @@ function refreshCustomSelect(select) {
   if (!custom) return;
 
   const selectedOption = select.options[select.selectedIndex];
-  custom.trigger.textContent = selectedOption ? selectedOption.textContent : "Selecciona…";
+  renderCustomSelectOptionLabel(
+    custom.trigger,
+    selectedOption,
+    "Selecciona…",
+  );
   custom.trigger.disabled = select.disabled || select.options.length === 0;
 
   const listbox = custom.listbox;
@@ -109,7 +113,7 @@ function refreshCustomSelect(select) {
     item.className = "custom-select-option";
     item.setAttribute("role", "option");
     item.setAttribute("aria-selected", option.selected ? "true" : "false");
-    item.textContent = option.textContent;
+    renderCustomSelectOptionLabel(item, option);
     item.dataset.value = option.value;
     item.disabled = option.disabled;
     item.tabIndex = -1;
@@ -121,6 +125,20 @@ function refreshCustomSelect(select) {
     });
     listbox.appendChild(item);
   });
+}
+
+function renderCustomSelectOptionLabel(element, option, fallback = "") {
+  if (!option || !option.dataset.productLabel || option.dataset.price === undefined) {
+    element.textContent = option ? option.textContent : fallback;
+    return;
+  }
+
+  const productLabel = document.createElement("span");
+  productLabel.textContent = option.dataset.productLabel;
+  const priceLabel = document.createElement("span");
+  priceLabel.className = "custom-select-price price-value";
+  priceLabel.textContent = `($${option.dataset.price})`;
+  element.replaceChildren(productLabel, priceLabel);
 }
 
 function openCustomSelect(select) {
